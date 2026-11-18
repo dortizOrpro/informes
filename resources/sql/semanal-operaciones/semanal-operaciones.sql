@@ -1,114 +1,120 @@
 SELECT
    c.id AS cobranza,
    c.resolucion AS resolucion,
-   c.fecha AS fecha_remesa,
-   (
-	    SELECT ca2.agencia_id
-	    FROM cobranzas.cobranza_agencia ca2
-	    WHERE ca2.cobranza_id = c.id
-	    LIMIT 1
-	) AS agencia,
-   0 AS grupo,
+   TO_CHAR(c.fecha, 'DD-MM-YYYY') AS fecha_remesa,
+   ag.agencia_id AS agencia,
+coord.coordinador AS coordinador,
    em.rut,
    COALESCE(NULLIF(TRIM(em.dv), ''), 'K') AS dig,
    em.razon_social AS nombre,
    cr.rit AS rol,
    tr.tribunal AS juzgado,
+   tr.id AS codigo_super,
    COALESCE(de.monto_resolucion, 0) AS monto,
    c.producto_id AS codigo_cliente,
    -- FECHAS DE ACTIVIDADES
-   act.fecha_2,
-   act.fecha_17,
-   act.fecha_18,
-   act.fecha_26,
-   act.fecha_29,
-   act.fecha_39,
-   act.fecha_44,
-   act.fecha_52,
-   act.fecha_82,
-   act.fecha_114,
-   act.fecha_142,
-   act.fecha_144,
-   act.fecha_149,
-   act.fecha_150,
-   act.fecha_171,
-   act.fecha_172,
-   act.fecha_173,
-   act.fecha_197,
-   act.fecha_205,
-   act.fecha_demanda_proveida AS "Demanda Proveída",
-   act.fecha_207,
-   act.fecha_209,
-   act.fecha_211,
-   act.fecha_212,
-   act.fecha_231,
-   act.fecha_234,
-   act.fecha_311,
-   act.fecha_313,
-   act.fecha_321,
-   act.fecha_325,
-   act.fecha_326,
-   act.fecha_notificacion_negativa AS "Notificación negativa", 
-   act.fecha_339,
-   act.fecha_340,
-   act.fecha_382,
-   act.fecha_notificacion_positiva AS "Notificación positiva",
-   act.fecha_embargo_positivo AS "Embargo positivo",
-   act.fecha_embargo_retiro_no_vivir AS "Embargo / retiro frustrado por no vivir",
-   act.fecha_413,
-   act.fecha_430,
-   act.fecha_450,
-   act.fecha_451,
-   act.fecha_470,
-   act.fecha_499,
-   act.fecha_500,
-   act.fecha_603,
-   act.fecha_610,
-   act.fecha_612,
-   act.fecha_630,
-   act.fecha_668,
-   act.fecha_681,
-   act.fecha_686,
-   act.fecha_703,
-   act.fecha_708,
-   act.fecha_713,
-   act.fecha_718,
-   act.fecha_726,
-   act.fecha_746,
-   act.fecha_762,
-   act.fecha_766,
-   act.fecha_802,
-   act.fecha_803,
-   act.fecha_805_830,
-   act.fecha_806,
-   act.fecha_807,
-   act.fecha_811,
-   act.fecha_813,
-   act.fecha_embargo_retiro_sin_bienes AS "Embargo / retiro frustrado sin bienes",
-   act.fecha_833,
-   act.fecha_837,
-   act.fecha_921,
-   act.fecha_994,
-   act.fecha_997,
+   TO_CHAR(act.fecha_2, 'DD-MM-YYYY') AS fecha_2,
+    TO_CHAR(act.fecha_17, 'DD-MM-YYYY') AS fecha_17,
+    TO_CHAR(act.fecha_18, 'DD-MM-YYYY') AS fecha_18,
+    TO_CHAR(act.fecha_26, 'DD-MM-YYYY') AS fecha_26,
+   TO_CHAR(act.fecha_29, 'DD-MM-YYYY') AS fecha_29,
+TO_CHAR(act.fecha_39, 'DD-MM-YYYY') AS fecha_39,
+TO_CHAR(act.fecha_44, 'DD-MM-YYYY') AS fecha_44,
+TO_CHAR(act.fecha_52, 'DD-MM-YYYY') AS fecha_52,
+TO_CHAR(act.fecha_82, 'DD-MM-YYYY') AS fecha_82,
+   TO_CHAR(act.fecha_114, 'DD-MM-YYYY') AS fecha_114,
+TO_CHAR(act.fecha_142, 'DD-MM-YYYY') AS fecha_142,
+TO_CHAR(act.fecha_144, 'DD-MM-YYYY') AS fecha_144,
+TO_CHAR(act.fecha_149, 'DD-MM-YYYY') AS fecha_149,
+TO_CHAR(act.fecha_150, 'DD-MM-YYYY') AS fecha_150,
+TO_CHAR(act.fecha_171, 'DD-MM-YYYY') AS fecha_171,
+TO_CHAR(act.fecha_172, 'DD-MM-YYYY') AS fecha_172,
+TO_CHAR(act.fecha_173, 'DD-MM-YYYY') AS fecha_173,
+   TO_CHAR(act.fecha_197, 'DD-MM-YYYY') AS fecha_197,
+TO_CHAR(act.fecha_205, 'DD-MM-YYYY') AS fecha_205,
+TO_CHAR(act.fecha_demanda_proveida, 'DD-MM-YYYY') AS "Demanda Proveída",
+   TO_CHAR(act.fecha_207, 'DD-MM-YYYY') AS fecha_207,
+TO_CHAR(act.fecha_209, 'DD-MM-YYYY') AS fecha_209,
+TO_CHAR(act.fecha_211, 'DD-MM-YYYY') AS fecha_211,
+TO_CHAR(act.fecha_212, 'DD-MM-YYYY') AS fecha_212,
+TO_CHAR(act.fecha_231, 'DD-MM-YYYY') AS fecha_231,
+TO_CHAR(act.fecha_234, 'DD-MM-YYYY') AS fecha_234,
+   TO_CHAR(act.fecha_311, 'DD-MM-YYYY') AS fecha_311,
+TO_CHAR(act.fecha_313, 'DD-MM-YYYY') AS fecha_313,
+TO_CHAR(act.fecha_321, 'DD-MM-YYYY') AS fecha_321,
+TO_CHAR(act.fecha_325, 'DD-MM-YYYY') AS fecha_325,
+TO_CHAR(act.fecha_326, 'DD-MM-YYYY') AS fecha_326,
+TO_CHAR(act.fecha_notificacion_negativa, 'DD-MM-YYYY') AS "Notificación negativa",
+TO_CHAR(act.fecha_381, 'DD-MM-YYYY') AS fecha_381,
+TO_CHAR(act.fecha_339, 'DD-MM-YYYY') AS fecha_339,
+TO_CHAR(act.fecha_340, 'DD-MM-YYYY') AS fecha_340,
+TO_CHAR(act.fecha_382, 'DD-MM-YYYY') AS fecha_382,
+   TO_CHAR(act.fecha_notificacion_positiva, 'DD-MM-YYYY') AS "Notificación positiva",
+TO_CHAR(act.fecha_embargo_positivo, 'DD-MM-YYYY') AS "Embargo positivo",
+TO_CHAR(act.fecha_embargo_retiro_no_vivir, 'DD-MM-YYYY') AS "Embargo / retiro frustrado por no vivir",
+   TO_CHAR(act.fecha_413, 'DD-MM-YYYY') AS fecha_413,
+TO_CHAR(act.fecha_430, 'DD-MM-YYYY') AS fecha_430,
+TO_CHAR(act.fecha_450, 'DD-MM-YYYY') AS fecha_450,
+TO_CHAR(act.fecha_451, 'DD-MM-YYYY') AS fecha_451,
+TO_CHAR(act.fecha_470, 'DD-MM-YYYY') AS fecha_470,
+TO_CHAR(act.fecha_499, 'DD-MM-YYYY') AS fecha_499,
+TO_CHAR(act.fecha_500, 'DD-MM-YYYY') AS fecha_500,
+   TO_CHAR(act.fecha_603, 'DD-MM-YYYY') AS fecha_603,
+TO_CHAR(act.fecha_610, 'DD-MM-YYYY') AS fecha_610,
+TO_CHAR(act.fecha_612, 'DD-MM-YYYY') AS fecha_612,
+TO_CHAR(act.fecha_630, 'DD-MM-YYYY') AS fecha_630,
+TO_CHAR(act.fecha_668, 'DD-MM-YYYY') AS fecha_668,
+TO_CHAR(act.fecha_681, 'DD-MM-YYYY') AS fecha_681,
+TO_CHAR(act.fecha_686, 'DD-MM-YYYY') AS fecha_686,
+   TO_CHAR(act.fecha_703, 'DD-MM-YYYY') AS fecha_703,
+TO_CHAR(act.fecha_708, 'DD-MM-YYYY') AS fecha_708,
+TO_CHAR(act.fecha_713, 'DD-MM-YYYY') AS fecha_713,
+TO_CHAR(act.fecha_718, 'DD-MM-YYYY') AS fecha_718,
+TO_CHAR(act.fecha_726, 'DD-MM-YYYY') AS fecha_726,
+TO_CHAR(act.fecha_746, 'DD-MM-YYYY') AS fecha_746,
+TO_CHAR(act.fecha_762, 'DD-MM-YYYY') AS fecha_762,
+TO_CHAR(act.fecha_766, 'DD-MM-YYYY') AS fecha_766,
+   TO_CHAR(act.fecha_802, 'DD-MM-YYYY') AS fecha_802,
+TO_CHAR(act.fecha_803, 'DD-MM-YYYY') AS fecha_803,
+TO_CHAR(act.fecha_805_830, 'DD-MM-YYYY') AS fecha_805_830,
+TO_CHAR(act.fecha_806, 'DD-MM-YYYY') AS fecha_806,
+TO_CHAR(act.fecha_807, 'DD-MM-YYYY') AS fecha_807,
+TO_CHAR(act.fecha_811, 'DD-MM-YYYY') AS fecha_811,
+TO_CHAR(act.fecha_813, 'DD-MM-YYYY') AS fecha_813,
+TO_CHAR(act.fecha_embargo_retiro_sin_bienes, 'DD-MM-YYYY') AS "Embargo / retiro frustrado sin bienes",
+TO_CHAR(act.fecha_833, 'DD-MM-YYYY') AS fecha_833,
+TO_CHAR(act.fecha_837, 'DD-MM-YYYY') AS fecha_837,
+   TO_CHAR(act.fecha_921, 'DD-MM-YYYY') AS fecha_921,
+TO_CHAR(act.fecha_994, 'DD-MM-YYYY') AS fecha_994,
+TO_CHAR(act.fecha_997, 'DD-MM-YYYY') AS fecha_997,
    -- ACTIVIDADES EXTRAJUDICIALES
-   act.extrajudicial_700,
-   act.extrajudicial_210,
-   act.extrajudicial_449,
-   act.extrajudicial_334,
-   act.extrajudicial_330,
-   act.extrajudicial_787,
+   -- ACTIVIDADES EXTRAJUDICIALES
+TO_CHAR(act.extrajudicial_700, 'DD-MM-YYYY') AS extrajudicial_700,
+TO_CHAR(act.extrajudicial_210, 'DD-MM-YYYY') AS extrajudicial_210,
+TO_CHAR(act.extrajudicial_449, 'DD-MM-YYYY') AS extrajudicial_449,
+TO_CHAR(act.extrajudicial_334, 'DD-MM-YYYY') AS extrajudicial_334,
+TO_CHAR(act.extrajudicial_330, 'DD-MM-YYYY') AS extrajudicial_330,
+TO_CHAR(act.extrajudicial_787, 'DD-MM-YYYY') AS extrajudicial_787,
    -- ÚLTIMA ACTIVIDAD
-   ult.codigo_ultima_actividad,
-   ult.glosa_ultima_actividad,
-   ult.fecha_ultima_actividad,
-   -- PENÚLTIMA ACTIVIDAD
-   ult.codigo_penultima_actividad,
-   ult.glosa_penultima_actividad,
-   ult.fecha_penultima_actividad
+ult.codigo_ultima_actividad,
+ult.glosa_ultima_actividad,
+TO_CHAR(ult.fecha_ultima_actividad, 'DD-MM-YYYY') AS fecha_ultima_actividad,
+-- PENÚLTIMA ACTIVIDAD
+ult.codigo_penultima_actividad,
+ult.glosa_penultima_actividad,
+TO_CHAR(ult.fecha_penultima_actividad, 'DD-MM-YYYY') AS fecha_penultima_actividad,
+-- ESTADO DE COBRANZA
+ec.estado AS estado_cobranza
 FROM cobranzas.cobranza c
 -- ============================================================
 -- AGENCIA
--- ===========================================================
+-- ============================================================
+LEFT JOIN LATERAL (
+    SELECT ca.agencia_id
+    FROM cobranzas.cobranza_agencia ca
+    WHERE ca.cobranza_id = c.id
+    LIMIT 1
+) ag ON TRUE
 -- ============================================================
 -- EMPLEADOR
 -- ============================================================
@@ -127,6 +133,27 @@ LEFT JOIN LATERAL (
     ORDER BY em1.id ASC
     LIMIT 1
 ) em ON TRUE
+
+-- ============================================================
+-- COORDINADOR POR AGENCIA Y DV
+-- ============================================================
+LEFT JOIN LATERAL (
+    SELECT ac.coordinador
+    FROM gui.agencia_coordinador ac
+    WHERE ac.agencia_id = ag.agencia_id
+      AND (
+          (ag.agencia_id <> 29 AND ac.patron_dv IS NULL)
+          OR
+          (
+              ag.agencia_id = 29
+              AND COALESCE(NULLIF(UPPER(TRIM(em.dv)), ''), 'K') ~ ac.patron_dv
+          )
+      )
+    LIMIT 1
+) coord ON TRUE
+
+-- ============================================================
+-- CAUSA / ROL
 -- ============================================================
 -- CAUSA / ROL
 -- ============================================================
@@ -183,6 +210,7 @@ LEFT JOIN LATERAL (
        MAX(a.fecha) FILTER (WHERE a.codigo_id = 1325) AS fecha_325,
        MAX(a.fecha) FILTER (WHERE a.codigo_id = 1326) AS fecha_326,
        MAX(a.fecha) FILTER (WHERE a.codigo_id IN (1334, 1381)) AS fecha_notificacion_negativa,
+       MAX(a.fecha) FILTER (WHERE a.codigo_id = 1381) AS fecha_381,
        MAX(a.fecha) FILTER (WHERE a.codigo_id = 1339) AS fecha_339,
        MAX(a.fecha) FILTER (WHERE a.codigo_id = 1340) AS fecha_340,
        MAX(a.fecha) FILTER (WHERE a.codigo_id = 1382) AS fecha_382,
@@ -306,6 +334,13 @@ LEFT JOIN LATERAL (
    ) x
    WHERE x.rn <= 2
 ) ult ON TRUE
+-- ============================================================
+-- ESTADO DE COBRANZA
+-- ============================================================
+LEFT JOIN cobranzas.cobranza_estado ce
+    ON ce.cobranza_id = c.id
+LEFT JOIN gui.estado_cobranza ec
+    ON ec.id = ce.estado_id
 WHERE c.producto_id = 'IPS'
   AND (
         CAST(:fecha_ini AS timestamp) IS NULL

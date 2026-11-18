@@ -116,11 +116,18 @@ actividades_agg AS (
            NOTIFICACIÓN NEGATIVA
            ===================================================== */
         MAX(a.fecha) FILTER (
-            WHERE a.codigo_id IN (
-                1334,
-                1381
-            )
-        ) AS notificacion_negativa,
+    WHERE a.codigo_id IN (
+        1334,
+        1381
+    )
+) AS notificacion_negativa,
+
+/* =====================================================
+   ACTIVIDAD 381 - COLUMNA INDEPENDIENTE
+   ===================================================== */
+MAX(a.fecha) FILTER (
+    WHERE a.codigo_id = 1381
+) AS fecha_381,
 
 
         /* =====================================================
@@ -341,14 +348,11 @@ base AS (
     SELECT
 
         c.id AS cobranza,
-
-        c.resolucion,
-
-        ca.agencia_id AS agencia,
-
-        de.periodo AS mes,
-
-        c.producto_id AS institucion,
+c.resolucion,
+ca.agencia_id AS agencia,
+coord.coordinador AS coordinador,
+de.periodo AS mes,
+c.producto_id AS institucion,
 
         'SUCC' AS cliente,
 
@@ -430,6 +434,8 @@ base AS (
         aa.notificacion_positiva,
 
         aa.notificacion_negativa,
+
+        aa.fecha_381,
 
         aa.embargo_positivo,
 
@@ -533,15 +539,27 @@ base AS (
        ========================================================= */
 
     LEFT JOIN remesas.empleador em
-        ON em.rut = c.rut_empleador
+    ON em.rut = c.rut_empleador
 
+LEFT JOIN LATERAL (
+    SELECT ac.coordinador
+    FROM gui.agencia_coordinador ac
+    WHERE ac.agencia_id = ca.agencia_id
+      AND (
+          (
+              ca.agencia_id <> 29
+              AND ac.patron_dv IS NULL
+          )
+          OR (
+              ca.agencia_id = 29
+              AND COALESCE(NULLIF(UPPER(TRIM(em.dv)), ''), 'K') ~ ac.patron_dv
+          )
+      )
+    LIMIT 1
+) coord ON TRUE
 
-    /* =========================================================
-       CAUSA
-       ========================================================= */
-
-    LEFT JOIN cobranzas.cobranza_rit cr
-        ON cr.cobranza_id = c.id
+LEFT JOIN cobranzas.cobranza_rit cr
+    ON cr.cobranza_id = c.id
     /* =========================================================
        TRIBUNAL
        ========================================================= */
@@ -655,13 +673,10 @@ base AS (
 SELECT
 
     agencia AS "Agencia",
-
+    coordinador AS "Coordinador",
     cobranza AS "Cobranza",
-
     rut AS "Rut",
-
     dv AS "dv",
-
     razon_social AS "Nombre",
 
     tribunal_id AS "Codigo Sp",
@@ -683,50 +698,53 @@ SELECT
     glosa AS
         "Glosa",
 
-    fecha_ultima_act_judicial AS
-        "Fecha",
+    TO_CHAR(fecha_ultima_act_judicial, 'DD-MM-YYYY') AS
+    "Fecha",
 
-    ingreso_demanda AS
-        "Ingreso Demanda (205)",
+TO_CHAR(ingreso_demanda, 'DD-MM-YYYY') AS
+    "Ingreso Demanda (205)",
 
-    demanda_proveida AS
-        "Demanda Proveida (206 ó 210)",
+TO_CHAR(demanda_proveida, 'DD-MM-YYYY') AS
+    "Demanda Proveida (206 ó 210)",
 
-    notificacion_positiva AS
-        "Notificación positiva (401-303-469-642-400-309-397-399-398-766)",
+    TO_CHAR(notificacion_positiva, 'DD-MM-YYYY') AS
+    "Notificación positiva (401-303-469-642-400-309-397-399-398-766)",
 
-    notificacion_negativa AS
-        "Notificación negativa (334-381)",
+TO_CHAR(notificacion_negativa, 'DD-MM-YYYY') AS
+    "Notificación negativa (334-381)",
 
-    embargo_positivo AS
-        "Embargo positivo (403-21-600-406)",
+TO_CHAR(fecha_381, 'DD-MM-YYYY') AS
+    "Actividad 381",
 
-    resultado_oficio AS
-        "Resultado oficio (002)",
+TO_CHAR(embargo_positivo, 'DD-MM-YYYY') AS
+    "Embargo positivo (403-21-600-406)",
 
-    embargo_retiro_no_vivir AS
-        "Embargo / retiro frustrado por no vivir (404-415)",
+TO_CHAR(resultado_oficio, 'DD-MM-YYYY') AS
+    "Resultado oficio (002)",
 
-    embargo_retiro_sin_bienes AS
-        "Embargo / retiro frustrado sin bienes (816-817-469)",
+    TO_CHAR(embargo_retiro_no_vivir, 'DD-MM-YYYY') AS
+    "Embargo / retiro frustrado por no vivir (404-415)",
 
-    fecha_solicitud_arresto AS
-        "Fecha solicitud arresto(450)",
+TO_CHAR(embargo_retiro_sin_bienes, 'DD-MM-YYYY') AS
+    "Embargo / retiro frustrado sin bienes (816-817-469)",
 
-    fecha_autorizacion_arresto AS
-        "Fecha autorización arresto (610)",
+TO_CHAR(fecha_solicitud_arresto, 'DD-MM-YYYY') AS
+    "Fecha solicitud arresto(450)",
+
+TO_CHAR(fecha_autorizacion_arresto, 'DD-MM-YYYY') AS
+    "Fecha autorización arresto (610)",
 
     tipo_movimiento_ultimo AS
         "Cod. EEPP O ACTUACION RECEPTOR",
 
     glosa_movimiento_ultimo AS
-        "Glosa EEPP o ACTUACION RECEPTOR",
+    "Glosa EEPP o ACTUACION RECEPTOR",
 
-    fecha_ultimo_movimiento AS
-        "Fecha EEPP O ACTUACION RECEPTOR",
+TO_CHAR(fecha_ultimo_movimiento, 'DD-MM-YYYY') AS
+    "Fecha EEPP O ACTUACION RECEPTOR",
 
-    estado_id AS
-        "Estado cobranza (vigente-suspendida-incobrable-terminada)",
+estado_id AS
+    "Estado cobranza (vigente-suspendida-incobrable-terminada)",
 
     NULL AS
         "Estado Cuaderno ppal",
@@ -740,20 +758,20 @@ SELECT
     NULL AS
         "Activa/inactiva",
 
-    act_718_revision AS
-        "Act 718 en revisión",
+    TO_CHAR(act_718_revision, 'DD-MM-YYYY') AS
+    "Act 718 en revisión",
 
-    fecha_713 AS
-        "Fecha 713",
+TO_CHAR(fecha_713, 'DD-MM-YYYY') AS
+    "Fecha 713",
 
-    fecha_052 AS
-        "Fecha 052",
+TO_CHAR(fecha_052, 'DD-MM-YYYY') AS
+    "Fecha 052",
 
-    fecha_cmf AS
-        "CMF",
+TO_CHAR(fecha_cmf, 'DD-MM-YYYY') AS
+    "CMF",
 
-    fecha_resultado_cmf AS
-        "Resultado CMF",
+TO_CHAR(fecha_resultado_cmf, 'DD-MM-YYYY') AS
+    "Resultado CMF",
 
     NULL AS
         "Juicio > 2 años",
