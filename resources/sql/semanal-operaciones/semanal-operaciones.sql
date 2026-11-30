@@ -13,11 +13,9 @@ coord.coordinador AS coordinador,
    COALESCE(de.monto_resolucion, 0) AS monto,
    c.producto_id AS codigo_cliente,
    -- FECHAS DE ACTIVIDADES
-   TO_CHAR(act.fecha_2, 'DD-MM-YYYY') AS fecha_2,
     TO_CHAR(act.fecha_17, 'DD-MM-YYYY') AS fecha_17,
     TO_CHAR(act.fecha_18, 'DD-MM-YYYY') AS fecha_18,
     TO_CHAR(act.fecha_26, 'DD-MM-YYYY') AS fecha_26,
-   TO_CHAR(act.fecha_29, 'DD-MM-YYYY') AS fecha_29,
 TO_CHAR(act.fecha_39, 'DD-MM-YYYY') AS fecha_39,
 TO_CHAR(act.fecha_44, 'DD-MM-YYYY') AS fecha_44,
 TO_CHAR(act.fecha_52, 'DD-MM-YYYY') AS fecha_52,
@@ -25,8 +23,6 @@ TO_CHAR(act.fecha_82, 'DD-MM-YYYY') AS fecha_82,
    TO_CHAR(act.fecha_114, 'DD-MM-YYYY') AS fecha_114,
 TO_CHAR(act.fecha_142, 'DD-MM-YYYY') AS fecha_142,
 TO_CHAR(act.fecha_144, 'DD-MM-YYYY') AS fecha_144,
-TO_CHAR(act.fecha_149, 'DD-MM-YYYY') AS fecha_149,
-TO_CHAR(act.fecha_150, 'DD-MM-YYYY') AS fecha_150,
 TO_CHAR(act.fecha_171, 'DD-MM-YYYY') AS fecha_171,
 TO_CHAR(act.fecha_172, 'DD-MM-YYYY') AS fecha_172,
 TO_CHAR(act.fecha_173, 'DD-MM-YYYY') AS fecha_173,
@@ -39,20 +35,25 @@ TO_CHAR(act.fecha_211, 'DD-MM-YYYY') AS fecha_211,
 TO_CHAR(act.fecha_212, 'DD-MM-YYYY') AS fecha_212,
 TO_CHAR(act.fecha_231, 'DD-MM-YYYY') AS fecha_231,
 TO_CHAR(act.fecha_234, 'DD-MM-YYYY') AS fecha_234,
-   TO_CHAR(act.fecha_311, 'DD-MM-YYYY') AS fecha_311,
-TO_CHAR(act.fecha_313, 'DD-MM-YYYY') AS fecha_313,
 TO_CHAR(act.fecha_321, 'DD-MM-YYYY') AS fecha_321,
 TO_CHAR(act.fecha_325, 'DD-MM-YYYY') AS fecha_325,
 TO_CHAR(act.fecha_326, 'DD-MM-YYYY') AS fecha_326,
 TO_CHAR(act.fecha_notificacion_negativa, 'DD-MM-YYYY') AS "Notificación negativa",
+TO_CHAR(act.fecha_29, 'DD-MM-YYYY') AS fecha_29,
+TO_CHAR(act.fecha_2, 'DD-MM-YYYY') AS fecha_2,
 TO_CHAR(act.fecha_381, 'DD-MM-YYYY') AS fecha_381,
 TO_CHAR(act.fecha_339, 'DD-MM-YYYY') AS fecha_339,
 TO_CHAR(act.fecha_340, 'DD-MM-YYYY') AS fecha_340,
 TO_CHAR(act.fecha_382, 'DD-MM-YYYY') AS fecha_382,
    TO_CHAR(act.fecha_notificacion_positiva, 'DD-MM-YYYY') AS "Notificación positiva",
+TO_CHAR(act.fecha_630, 'DD-MM-YYYY') AS fecha_630,
+TO_CHAR(act.fecha_413, 'DD-MM-YYYY') AS fecha_413,
+TO_CHAR(act.fecha_149, 'DD-MM-YYYY') AS fecha_149,
+TO_CHAR(act.fecha_150, 'DD-MM-YYYY') AS fecha_150,
+TO_CHAR(act.fecha_311, 'DD-MM-YYYY') AS fecha_311,
+TO_CHAR(act.fecha_313, 'DD-MM-YYYY') AS fecha_313,
 TO_CHAR(act.fecha_embargo_positivo, 'DD-MM-YYYY') AS "Embargo positivo",
 TO_CHAR(act.fecha_embargo_retiro_no_vivir, 'DD-MM-YYYY') AS "Embargo / retiro frustrado por no vivir",
-   TO_CHAR(act.fecha_413, 'DD-MM-YYYY') AS fecha_413,
 TO_CHAR(act.fecha_430, 'DD-MM-YYYY') AS fecha_430,
 TO_CHAR(act.fecha_450, 'DD-MM-YYYY') AS fecha_450,
 TO_CHAR(act.fecha_451, 'DD-MM-YYYY') AS fecha_451,
@@ -62,7 +63,6 @@ TO_CHAR(act.fecha_500, 'DD-MM-YYYY') AS fecha_500,
    TO_CHAR(act.fecha_603, 'DD-MM-YYYY') AS fecha_603,
 TO_CHAR(act.fecha_610, 'DD-MM-YYYY') AS fecha_610,
 TO_CHAR(act.fecha_612, 'DD-MM-YYYY') AS fecha_612,
-TO_CHAR(act.fecha_630, 'DD-MM-YYYY') AS fecha_630,
 TO_CHAR(act.fecha_668, 'DD-MM-YYYY') AS fecha_668,
 TO_CHAR(act.fecha_681, 'DD-MM-YYYY') AS fecha_681,
 TO_CHAR(act.fecha_686, 'DD-MM-YYYY') AS fecha_686,
@@ -104,7 +104,25 @@ ult.codigo_penultima_actividad,
 ult.glosa_penultima_actividad,
 TO_CHAR(ult.fecha_penultima_actividad, 'DD-MM-YYYY') AS fecha_penultima_actividad,
 -- ESTADO DE COBRANZA
-ec.estado AS estado_cobranza
+-- ESTADO DE COBRANZA
+CASE
+    WHEN act_estado.codigo_id = 1806
+        THEN 'Pagado'
+
+    WHEN act_estado.codigo_id IN (1603, 1837)
+        THEN 'Rebajado / Desistido'
+
+    WHEN act_estado.codigo_id = 1500
+        THEN 'Quiebra'
+
+    WHEN act_estado.codigo_id = 1499
+        THEN 'Verificacion de Credito'
+
+    WHEN act_estado.codigo_id IN (1802, 1807)
+        THEN 'No Vigente - Devuelta al cliente'
+
+    ELSE ec.estado
+END AS estado_cobranza
 FROM cobranzas.cobranza c
 -- ============================================================
 -- AGENCIA
@@ -334,6 +352,29 @@ LEFT JOIN LATERAL (
    ) x
    WHERE x.rn <= 2
 ) ult ON TRUE
+-- ============================================================
+-- ÚLTIMA ACTIVIDAD PARA GLOSA DE ESTADO DE COBRANZA
+-- ============================================================
+LEFT JOIN LATERAL (
+    SELECT
+        a.codigo_id,
+        a.fecha
+    FROM actividades.actividad a
+    WHERE a.cobranza_id = c.id
+      AND a.deleted_at IS NULL
+      AND a.codigo_id IN (
+          1806,
+          1603,
+          1837,
+          1500,
+          1499,
+          1802,
+          1807
+      )
+    ORDER BY a.fecha DESC NULLS LAST, a.id DESC
+    LIMIT 1
+) act_estado ON TRUE
+
 -- ============================================================
 -- ESTADO DE COBRANZA
 -- ============================================================
