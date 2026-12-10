@@ -11,6 +11,7 @@ use Src\Informes\Infraestructure\Controllers\InformeController;
 use Src\Informes\Infraestructure\Controllers\SemanalOperacionesController;
 use Src\Informes\Infraestructure\Controllers\CarteraTramitacionController;
 use Src\Informes\Infraestructure\Controllers\ReporteEscritosController;
+use Src\Informes\Infraestructure\Controllers\ReportePagoHonorarioController;
 
 $routeMiddleware = App::environment() === 'production' ? ['auth'] : [];
 //dd(App::environment());
@@ -26,6 +27,8 @@ Route::middleware($routeMiddleware)->group(function () {
         ->name('informes.cartera-tramitacion');
     Route::get('/reporte-escritos', ReporteEscritosController::class)
         ->name('informes.reporte-escritos');
+    Route::get('/reporte-pagos-honorarios', ReportePagoHonorarioController::class)
+        ->name('informes.reporte-pagos-honorarios');
 });
 
 Route::get('/login', Login::class)

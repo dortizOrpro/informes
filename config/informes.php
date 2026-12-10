@@ -46,5 +46,11 @@ return [
         'title' => 'Reporte escritos',
         'description' => '',
         'route' => 'informes.reporte-escritos',
+    ],    
+    [
+        'icon' => 'carbon.xls',
+        'title' => 'Reporte pagos y honorarios',
+        'description' => 'Informe Histórico de pagos y honorarios',
+        'route' => 'informes.reporte-pagos-honorarios',
     ],
 ];

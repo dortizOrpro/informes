@@ -46,10 +46,7 @@ class CronologiaRepository implements CronologiaRepositoryContract
             resource_path('sql/cronologias/dat/'.$params['cliente'].'.sql')
         );
 
-        $data = DB::select($sql,      [
-            'fecha_ini' => Carbon::parse($params['fecha_ini'])->startOfDay()->format('Y-m-d H:i:s'),
-            'fecha_fin' => Carbon::parse($params['fecha_fin'])->endOfDay()->format('Y-m-d H:i:s'),
-        ]);
+        $data = DB::select($sql);
 
         $name = $this->filename($params['salida'], $params['extras']);
 
